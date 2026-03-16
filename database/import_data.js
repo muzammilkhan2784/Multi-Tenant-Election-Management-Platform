@@ -69,7 +69,7 @@ async function importMembers() {
     const memberId = parseInt(r['Member ID']);
     const societyId = parseInt(r['Society ID']);
     const role = r['Role'] || 'member';
-    const email = `${r['Username']}@example.com`;
+    const email = `${r['Username']}${memberId}@example.com`;
 
     await pool.query(
       `INSERT INTO "user" (user_id, society_id, email, password_hash, first_name, last_name, role, status, created_at, updated_at)
@@ -116,7 +116,7 @@ async function importDirtyMembers() {
       fixed++;
     }
 
-    const email = `${r['Username']}@example.com`;
+    const email = `${r['Username']}${memberId}@example.com`;
 
     // Use upsert — dirty data may overlap with clean members.psv
     await pool.query(
