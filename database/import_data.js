@@ -197,11 +197,22 @@ async function importVotes() {
 
   // Group by (member_id, election_id) to create vote records, then candidate_vote for each row
   const voteMap = new Map(); // key: "memberId-electionId" → vote rows
+  let skipped = 0;
   for (const r of rows) {
+    const memberId = parseInt(r['Member ID']);
+    const electionId = parseInt(r['Election ID']);
+    const officeId = parseInt(r['Office ID']);
+    const candidateId = parseInt(r['Candidate ID']);
+    // Skip rows with bad/missing data
+    if (isNaN(memberId) || isNaN(electionId) || isNaN(officeId) || isNaN(candidateId)) {
+      skipped++;
+      continue;
+    }
     const key = `${r['Member ID']}-${r['Election ID']}`;
     if (!voteMap.has(key)) voteMap.set(key, []);
     voteMap.get(key).push(r);
   }
+  if (skipped > 0) console.log(`  Skipped ${skipped} rows with bad data`);
 
   let voteId = 1;
   let candidateVoteCount = 0;
@@ -245,11 +256,11 @@ async function main() {
 
   try {
     // Import in dependency order
-    await importSocieties();
-    await importMembers();
-    await importDirtyMembers();
-    await importElections();
-    await importCandidates();
+    // await importSocieties();
+    // await importMembers();
+    // await importDirtyMembers();
+    // await importElections();
+    // await importCandidates();
     await importVotes();
 
     console.log('\n=== Import complete! ===');
