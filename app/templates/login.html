@@ -7,12 +7,23 @@
 </head>
 <body>
     <h1>Login Page</h1>
-    <form>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div>
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/login">
         <label for="email">Email</label><br>
-        <input type="email" id="email" name="email"><br><br>
+        <input type="email" id="email" name="email" required><br><br>
 
         <label for="password">Password</label><br>
-        <input type="password" id="password" name="password"><br><br>
+        <input type="password" id="password" name="password" required><br><br>
 
         <button type="submit">Login</button>
     </form>
