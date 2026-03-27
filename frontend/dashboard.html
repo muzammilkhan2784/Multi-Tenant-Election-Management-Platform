@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - American Dream Election</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>American Dream Election</h1>
+      <div class="topbar-actions">
+        <span id="whoami"></span>
+        <button id="logout-btn" class="btn-secondary">Logout</button>
+      </div>
+    </header>
+    <main class="page">
+      <section class="panel">
+        <h2>Your Elections</h2>
+        <p class="muted">Choose an election to vote or view results.</p>
+        <div id="elections-list" class="list"></div>
+      </section>
+    </main>
+    <script src="./dashboard.js" type="module"></script>
+  </body>
+</html>
