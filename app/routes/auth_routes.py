@@ -3,16 +3,6 @@ from app.db import get_db
 
 auth_bp = Blueprint("auth", __name__)
 
-@auth_bp.route("/")
-def home():
-    return """
-    <h1>Election System</h1>
-    <p>Flask is running.</p>
-    <p><a href='/login'>Go to Login</a></p>
-    <p><a href='/test-db'>Test Database Connection</a></p>
-    """
-
-
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":

@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:3000/api";
+const API_BASE_URL = "/api";
 const params = new URLSearchParams(window.location.search);
 const electionId = params.get("id");
 const form = document.getElementById("ballot-form");

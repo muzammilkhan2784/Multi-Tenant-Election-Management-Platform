@@ -11,3 +11,7 @@ class Config:
     DB_NAME = os.getenv("DB_NAME", "american_dream")
     DB_USER = os.getenv("DB_USER", "postgres")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "root")
+
+    SESSION_COOKIE_SECURE = os.getenv("FLASK_ENV") != "development"
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
