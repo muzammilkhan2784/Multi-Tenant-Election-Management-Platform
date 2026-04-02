@@ -6,7 +6,7 @@ const titleEl = document.getElementById("ballot-title");
 const messageEl = document.getElementById("ballot-message");
 
 function setMessage(text, isError = true) {
-  messageEl.style.color = isError ? "#b91c1c" : "#166534";
+  messageEl.className = `mt-4 text-sm text-center font-medium ${isError ? "text-red-600" : "text-green-600"}`;
   messageEl.textContent = text;
 }
 
@@ -16,31 +16,33 @@ function render(data) {
     const type = office.votes_allowed > 1 ? "checkbox" : "radio";
     const name = `office_${office.office_id}`;
     const candidates = office.candidates.map((c) => `
-      <label class="vote-option">
-        <input type="${type}" name="${name}" value="${c.candidate_id}" />
-        <span>${c.name}</span>
+      <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-300 cursor-pointer transition">
+        <input type="${type}" name="${name}" value="${c.candidate_id}"
+          class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" />
+        <span class="text-gray-700 font-medium">${c.name}</span>
       </label>
     `).join("");
     return `
-      <section class="vote-section">
-        <h3>${office.title}</h3>
-        <p class="muted">Select up to ${office.votes_allowed}</p>
-        <div>${candidates}</div>
+      <section class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-1">${office.title}</h3>
+        <p class="text-sm text-gray-400 mb-4">Select up to ${office.votes_allowed}</p>
+        <div class="space-y-2">${candidates}</div>
       </section>
     `;
   }).join("");
 
   const initiativeHtml = data.initiatives.map((i) => {
     const options = i.options.map((o) => `
-      <label class="vote-option">
-        <input type="radio" name="initiative_${i.initiative_id}" value="${o.option_id}" />
-        <span>${o.label}</span>
+      <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-300 cursor-pointer transition">
+        <input type="radio" name="initiative_${i.initiative_id}" value="${o.option_id}"
+          class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" />
+        <span class="text-gray-700 font-medium">${o.label}</span>
       </label>
     `).join("");
     return `
-      <section class="vote-section">
-        <h3>${i.title}</h3>
-        <div>${options}</div>
+      <section class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">${i.title}</h3>
+        <div class="space-y-2">${options}</div>
       </section>
     `;
   }).join("");
@@ -48,7 +50,9 @@ function render(data) {
   form.innerHTML = `
     ${officeHtml}
     ${initiativeHtml}
-    <button class="btn-primary" type="submit">Submit Vote</button>
+    <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition mt-2" type="submit">
+      Submit Vote
+    </button>
   `;
 }
 
