@@ -1,3 +1,15 @@
+"""
+Data Access Layer — UserRepository
+
+Responsibility: Raw database reads and writes for the 'user' table.
+
+Loose coupling: This module has NO knowledge of HTTP, Flask sessions,
+or business rules. It only receives a db connection and plain values,
+and returns raw data rows. The business layer (auth_service, etc.)
+decides what to DO with those rows.
+"""
+
+
 def get_user_by_email(db, email):
     with db.cursor() as cur:
         cur.execute(

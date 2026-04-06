@@ -1,3 +1,24 @@
+"""
+Business Layer — VotingService
+
+Responsibility: Enforces all voting rules and owns the vote transaction.
+
+Rules enforced here (not in the data layer):
+  - Only members and officers may vote
+  - Election must be active
+  - User must belong to the election's society
+  - One vote per user per election (duplicate check)
+
+Transaction management: All database writes for a single vote
+(vote row + candidate votes + initiative votes + audit log) are
+wrapped in a try/except. db.commit() is called only if every
+insert succeeds; db.rollback() is called on any failure.
+This guarantees atomicity — a partial vote is never recorded.
+
+Loose coupling: This service does not import Flask or touch HTTP.
+It receives plain Python dicts and raises plain exceptions.
+"""
+
 from app.repositories import election_repository, vote_repository, audit_repository, society_repository
 
 

@@ -1,3 +1,20 @@
+"""
+Data Access Layer — VoteRepository
+
+Responsibility: Recording votes and querying vote tallies.
+
+Loose coupling: This module does NOT enforce the one-vote-per-user
+rule or check election status — those are business rules enforced
+in voting_service.py. This module only inserts and reads rows.
+
+Transactions: insert_vote, insert_candidate_vote, insert_write_in_vote,
+and insert_initiative_vote are intentionally NOT committed here.
+The business layer (voting_service.py) owns the transaction boundary
+and calls db.commit() only after ALL inserts succeed, ensuring
+atomicity across multiple tables.
+"""
+
+
 def has_user_voted(db, user_id, election_id):
     with db.cursor() as cur:
         cur.execute(

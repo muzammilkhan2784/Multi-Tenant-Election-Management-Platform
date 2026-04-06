@@ -1,3 +1,15 @@
+"""
+Data Access Layer — ElectionRepository
+
+Responsibility: Raw database reads and writes for elections.
+
+Loose coupling: No business rules here. Filtering by role, checking
+access rights, and deciding which elections a user may see is entirely
+the responsibility of the business layer (election_service.py).
+This module only runs the SQL it is told to run.
+"""
+
+
 def list_elections(db, society_id=None, society_ids=None):
     with db.cursor() as cur:
         if society_id is not None:

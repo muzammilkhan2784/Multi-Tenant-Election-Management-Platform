@@ -1,3 +1,16 @@
+"""
+Business Layer — AuthService
+
+Responsibility: Authentication logic and rules.
+
+Loose coupling: This service calls user_repository to fetch data
+but has no knowledge of Flask, HTTP, or sessions. It raises plain
+Python exceptions (ValueError, PermissionError) that the REST layer
+(api_routes.py) maps to HTTP status codes. This means the same
+business logic could be reused with a different web framework
+or a CLI without any changes here.
+"""
+
 import bcrypt
 from app.repositories import user_repository
 

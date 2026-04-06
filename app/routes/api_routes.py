@@ -1,3 +1,27 @@
+"""
+REST Layer — API Routes (Service Layer)
+
+Responsibility: HTTP interface only.
+  - Parses incoming JSON requests
+  - Calls the appropriate business-layer service function
+  - Maps Python exceptions to HTTP status codes
+  - Returns JSON responses
+
+Loose coupling: This layer does NOT contain any business logic,
+validation rules, or SQL. It only translates between HTTP and the
+business layer. Swapping Flask for another framework would only
+require changes here, not in the services or repositories.
+
+Layer communication (top → bottom, one-way only):
+  REST layer (api_routes.py)
+      ↓ calls
+  Business layer (auth_service, election_service, voting_service, results_service)
+      ↓ calls
+  Data layer (repositories/*.py)
+      ↓ queries
+  PostgreSQL database
+"""
+
 from flask import Blueprint, request, session, jsonify
 from app.db import get_db
 from app.services import auth_service, election_service, voting_service, results_service

@@ -1,3 +1,17 @@
+"""
+Business Layer — ElectionService
+
+Responsibility: Role-based access control for elections and ballot data.
+
+Separation of concerns:
+  - The data layer (repositories) fetches raw rows with no filtering.
+  - This service decides WHICH elections a user may see based on their
+    role (member → own society only, employee → assigned societies,
+    admin → all), then delegates the actual SQL to the repositories.
+  - The REST layer (api_routes.py) only calls this service and never
+    queries the database directly.
+"""
+
 from app.repositories import election_repository, office_repository, candidate_repository, initiative_repository, society_repository
 
 
