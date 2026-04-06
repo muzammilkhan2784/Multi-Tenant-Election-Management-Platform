@@ -202,6 +202,17 @@ input[type="password"]:focus {
   border-bottom: 1px solid #dbe4ff;
 }
 
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-logo {
+  height: 36px;
+  width: auto;
+}
+
 .topbar h1 {
   margin: 0;
   font-size: 20px;

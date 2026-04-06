@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:3000/api";
+const API_BASE_URL = "/api";
 const params = new URLSearchParams(window.location.search);
 const electionId = params.get("id");
 
@@ -25,21 +25,35 @@ async function loadResults() {
 
   const officeGroups = groupBy(data.offices, "office_id");
   officeResults.innerHTML = Object.values(officeGroups).map((rows) => `
-    <article class="card">
-      <h3>${rows[0].title}</h3>
-      ${rows.map((r) => `<p>${r.name}: <strong>${r.votes}</strong></p>`).join("")}
+    <article class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <h3 class="font-semibold text-gray-800 text-base mb-4">${rows[0].title}</h3>
+      <div class="space-y-2">
+        ${rows.map((r) => `
+          <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
+            <span class="text-gray-600">${r.name}</span>
+            <span class="font-bold text-indigo-600">${r.votes} votes</span>
+          </div>
+        `).join("")}
+      </div>
     </article>
   `).join("");
 
   const initiativeGroups = groupBy(data.initiatives, "initiative_id");
   initiativeResults.innerHTML = Object.values(initiativeGroups).map((rows) => `
-    <article class="card">
-      <h3>${rows[0].title}</h3>
-      ${rows.map((r) => `<p>${r.label}: <strong>${r.votes}</strong></p>`).join("")}
+    <article class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <h3 class="font-semibold text-gray-800 text-base mb-4">${rows[0].title}</h3>
+      <div class="space-y-2">
+        ${rows.map((r) => `
+          <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
+            <span class="text-gray-600">${r.label}</span>
+            <span class="font-bold text-indigo-600">${r.votes} votes</span>
+          </div>
+        `).join("")}
+      </div>
     </article>
   `).join("");
 }
 
 loadResults().catch((error) => {
-  officeResults.innerHTML = `<p class="form-error">${error.message}</p>`;
+  officeResults.innerHTML = `<p class="text-red-500 text-sm">${error.message}</p>`;
 });

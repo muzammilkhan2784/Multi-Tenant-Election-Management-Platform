@@ -4,23 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Results - American Dream Election</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
   </head>
-  <body>
-    <header class="topbar">
-      <h1>Election Results</h1>
-      <a class="btn-secondary" href="./dashboard.html">Back</a>
+  <body class="min-h-screen bg-gray-50">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
+      <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="./applogo.png" alt="American Dream Election logo" class="h-10 w-auto" />
+          <h1 class="text-lg font-bold text-gray-800">Election Results</h1>
+        </div>
+        <a href="./dashboard.html"
+          class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+          ← Back
+        </a>
+      </div>
     </header>
-    <main class="page">
-      <section class="panel">
-        <h2>Office Tallies</h2>
-        <div id="office-results" class="list"></div>
+
+    <!-- Content -->
+    <main class="max-w-4xl mx-auto px-6 py-8 space-y-8">
+      <section>
+        <h2 class="text-lg font-semibold text-gray-700 mb-4 uppercase tracking-wide text-sm">Office Tallies</h2>
+        <div id="office-results" class="space-y-4"></div>
       </section>
-      <section class="panel">
-        <h2>Initiative Tallies</h2>
-        <div id="initiative-results" class="list"></div>
+      <section>
+        <h2 class="text-lg font-semibold text-gray-700 mb-4 uppercase tracking-wide text-sm">Initiative Tallies</h2>
+        <div id="initiative-results" class="space-y-4"></div>
       </section>
     </main>
+
     <script src="./results.js" type="module"></script>
   </body>
 </html>

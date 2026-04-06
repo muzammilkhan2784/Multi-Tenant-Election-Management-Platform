@@ -4,17 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ballot - American Dream Election</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
   </head>
-  <body>
-    <header class="topbar">
-      <h1 id="ballot-title">Ballot</h1>
-      <a class="btn-secondary" href="./dashboard.html">Back</a>
+  <body class="min-h-screen bg-gray-50">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
+      <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="./applogo.png" alt="American Dream Election logo" class="h-10 w-auto" />
+          <h1 id="ballot-title" class="text-lg font-bold text-gray-800">Ballot</h1>
+        </div>
+        <a href="./dashboard.html"
+          class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+          ← Back
+        </a>
+      </div>
     </header>
-    <main class="page">
-      <form id="ballot-form" class="panel"></form>
-      <p id="ballot-message" class="form-error"></p>
+
+    <!-- Content -->
+    <main class="max-w-3xl mx-auto px-6 py-8">
+      <form id="ballot-form" class="space-y-4"></form>
+      <p id="ballot-message" class="mt-4 text-sm text-center font-medium"></p>
     </main>
+
     <script src="./ballot.js" type="module"></script>
   </body>
 </html>
