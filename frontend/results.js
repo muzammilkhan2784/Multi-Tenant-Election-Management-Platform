@@ -1,9 +1,18 @@
+import { renderNavbar, renderFooter, loadNavbarUser, showAlert } from "./components.js";
+
 const API_BASE_URL = "/api";
 const params = new URLSearchParams(window.location.search);
 const electionId = params.get("id");
 
 const officeResults = document.getElementById("office-results");
 const initiativeResults = document.getElementById("initiative-results");
+
+// Initialize shared components
+renderNavbar({ title: "Election Results", showBack: true, showUser: true });
+renderFooter();
+
+// Load user (ensures auth check + populates navbar)
+loadNavbarUser();
 
 function groupBy(rows, key) {
   return rows.reduce((acc, row) => {
@@ -55,5 +64,6 @@ async function loadResults() {
 }
 
 loadResults().catch((error) => {
+  showAlert(error.message, "error");
   officeResults.innerHTML = `<p class="text-red-500 text-sm">${error.message}</p>`;
 });

@@ -1,9 +1,17 @@
+import { renderNavbar, renderFooter, loadNavbarUser, showAlert } from "./components.js";
+
 const API_BASE_URL = "/api";
 const params = new URLSearchParams(window.location.search);
 const electionId = params.get("id");
 const form = document.getElementById("ballot-form");
-const titleEl = document.getElementById("ballot-title");
 const messageEl = document.getElementById("ballot-message");
+
+// Initialize shared components
+renderNavbar({ title: "Ballot", showBack: true, showUser: true });
+renderFooter();
+
+// Load user (ensures auth check + populates navbar)
+loadNavbarUser();
 
 function setMessage(text, isError = true) {
   messageEl.className = `mt-4 text-sm text-center font-medium ${isError ? "text-red-600" : "text-green-600"}`;
@@ -11,7 +19,10 @@ function setMessage(text, isError = true) {
 }
 
 function render(data) {
-  titleEl.textContent = data.election.name;
+  // Update navbar title with election name
+  const titleEl = document.querySelector("#app-navbar span.text-lg");
+  if (titleEl) titleEl.textContent = data.election.name;
+
   const officeHtml = data.offices.map((office) => {
     const type = office.votes_allowed > 1 ? "checkbox" : "radio";
     const name = `office_${office.office_id}`;
@@ -99,12 +110,12 @@ form.addEventListener("submit", async (event) => {
       const payload = await response.json();
       throw new Error(payload.message || "Vote failed.");
     }
-    setMessage("Vote submitted successfully.", false);
+    showAlert("Vote submitted successfully!", "success");
     setTimeout(() => {
       window.location.href = "./dashboard.html";
     }, 1200);
   } catch (error) {
-    setMessage(error.message);
+    showAlert(error.message, "error");
   }
 });
 
