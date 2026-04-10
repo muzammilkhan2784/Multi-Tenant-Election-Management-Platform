@@ -12,7 +12,7 @@ Separation of concerns:
     queries the database directly.
 """
 
-from app.repositories import election_repository, office_repository, candidate_repository, initiative_repository, society_repository
+from app.repositories import election_repository, office_repository, initiative_repository, society_repository
 
 
 def get_elections_for_user(db, session_user):
@@ -35,18 +35,14 @@ def get_election_with_ballot(db, election_id, session_user):
 
     _check_society_access(db, election, session_user)
 
-    offices = office_repository.get_offices_for_election(db, election_id)
-    for office in offices:
-        office["candidates"] = candidate_repository.get_candidates_for_office(db, office["office_id"])
-
-    initiatives = initiative_repository.get_initiatives_for_election(db, election_id)
-    for initiative in initiatives:
-        initiative["options"] = initiative_repository.get_options_for_initiative(db, initiative["initiative_id"])
+    # Single JOIN query per collection — no queries in loops
+    offices = office_repository.get_offices_with_candidates(db, election_id)
+    initiatives = initiative_repository.get_initiatives_with_options(db, election_id)
 
     return {
         "election": dict(election),
-        "offices": [dict(o) for o in offices],
-        "initiatives": [dict(i) for i in initiatives],
+        "offices": offices,
+        "initiatives": initiatives,
     }
 
 
