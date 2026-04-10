@@ -97,6 +97,29 @@ def me():
     return jsonify(_session_user()), 200
 
 
+# ── Societies ─────────────────────────────────────────────────────────────────
+
+@api_bp.route("/societies")
+def list_societies():
+    err = _require_login()
+    if err:
+        return err
+
+    from app.repositories import society_repository
+    su = _session_user()
+    db = get_db()
+
+    if su["role"] == "admin":
+        societies = society_repository.list_societies(db)
+    elif su["role"] == "employee":
+        ids = society_repository.get_assigned_society_ids(db, su["user_id"])
+        societies = society_repository.list_societies(db, society_ids=ids)
+    else:
+        return jsonify({"message": "Not authorized."}), 403
+
+    return jsonify([dict(s) for s in societies]), 200
+
+
 # ── Elections ─────────────────────────────────────────────────────────────────
 
 @api_bp.route("/elections")
@@ -240,29 +263,6 @@ def get_results(election_id):
         return jsonify({"message": str(e)}), 409
 
     return jsonify(data), 200
-
-
-# ── Societies (for election creation form) ────────────────────────────────────
-
-@api_bp.route("/societies")
-def list_societies():
-    err = _require_login()
-    if err:
-        return err
-
-    from app.repositories import society_repository
-    su = _session_user()
-    db = get_db()
-
-    if su["role"] == "admin":
-        societies = society_repository.list_societies(db)
-    elif su["role"] == "employee":
-        ids = society_repository.get_assigned_society_ids(db, su["user_id"])
-        societies = society_repository.list_societies(db, society_ids=ids)
-    else:
-        return jsonify({"message": "Not authorized."}), 403
-
-    return jsonify([dict(s) for s in societies]), 200
 
 
 # ── Admin — User management ───────────────────────────────────────────────────

@@ -65,6 +65,26 @@ def get_election_by_id(db, election_id):
         return cur.fetchone()
 
 
+def get_election_for_update(db, election_id):
+    """
+    SELECT FOR UPDATE — locks the election row for the duration of the
+    current transaction. Prevents two employees from saving the ballot
+    concurrently and overwriting each other's changes.
+    Must be called inside a transaction (i.e. inside `with db:`).
+    """
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT election_id, society_id, status
+            FROM election
+            WHERE election_id = %s
+            FOR UPDATE
+            """,
+            (election_id,)
+        )
+        return cur.fetchone()
+
+
 def insert_election(db, society_id, created_by, name, start_date, end_date,
                     description=None, instructions=None):
     with db.cursor() as cur:
@@ -72,8 +92,8 @@ def insert_election(db, society_id, created_by, name, start_date, end_date,
             """
             INSERT INTO election
                 (society_id, created_by, name, start_date, end_date,
-                 description, instructions, status)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, 'draft')
+                 description, instructions, status, created_at, updated_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, 'draft', NOW(), NOW())
             RETURNING election_id, society_id, name, status,
                       start_date, end_date, description, instructions
             """,
