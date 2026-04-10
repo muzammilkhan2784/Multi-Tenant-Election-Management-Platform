@@ -13,13 +13,50 @@ async function fetchJson(url, options = {}) {
   return response.json();
 }
 
-function electionCard(e) {
+function electionCard(e, role) {
   const statusColors = {
     active:    "bg-green-100 text-green-700",
     draft:     "bg-amber-100 text-amber-700",
     completed: "bg-gray-100 text-gray-500",
   };
   const badge = statusColors[e.status] || "bg-gray-100 text-gray-500";
+
+  // Build action buttons based on role + election status
+  const buttons = [];
+
+  if (role === "employee" || role === "admin") {
+    // Employees/admins can edit the ballot while draft
+    if (e.status === "draft") {
+      buttons.push(`<a class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-lg transition"
+         href="./ballot-editor.html?id=${e.election_id}">Edit Ballot</a>`);
+    }
+    // Results visible once active or completed
+    if (e.status === "active" || e.status === "completed") {
+      buttons.push(`<a class="flex-1 text-center border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2 rounded-lg transition"
+         href="./results.html?id=${e.election_id}">View Results</a>`);
+    }
+  } else if (role === "officer") {
+    // Officers can vote on active elections and see results
+    if (e.status === "active") {
+      buttons.push(`<a class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-lg transition"
+         href="./ballot.html?id=${e.election_id}">Vote</a>`);
+    }
+    if (e.status === "active" || e.status === "completed") {
+      buttons.push(`<a class="flex-1 text-center border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2 rounded-lg transition"
+         href="./results.html?id=${e.election_id}">View Results</a>`);
+    }
+  } else {
+    // Members can only vote on active elections
+    if (e.status === "active") {
+      buttons.push(`<a class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-lg transition"
+         href="./ballot.html?id=${e.election_id}">Vote</a>`);
+    }
+  }
+
+  const buttonsHtml = buttons.length
+    ? `<div class="flex gap-2 mt-auto pt-2">${buttons.join("")}</div>`
+    : "";
+
   return `
     <article class="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition p-5 flex flex-col gap-3">
       <div class="flex items-start justify-between gap-2">
@@ -30,12 +67,7 @@ function electionCard(e) {
         <p class="text-sm text-gray-500">${e.society_name}</p>
         <p class="text-xs text-gray-400 mt-0.5">${e.start_date || ""} → ${e.end_date || ""}</p>
       </div>
-      <div class="flex gap-2 mt-auto pt-2">
-        <a class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-lg transition"
-           href="./ballot.html?id=${e.election_id}">Open Ballot</a>
-        <a class="flex-1 text-center border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2 rounded-lg transition"
-           href="./results.html?id=${e.election_id}">View Results</a>
-      </div>
+      ${buttonsHtml}
     </article>
   `;
 }
@@ -45,12 +77,18 @@ async function load() {
     const me = await fetchJson(`${API_BASE_URL}/me`);
     whoamiEl.textContent = `${me.first_name || ""} ${me.last_name || ""} (${me.role})`;
 
+    // Show "Create Election" button for employees and admins
+    if (me.role === "employee" || me.role === "admin") {
+      const createBtn = document.getElementById("create-election-btn");
+      if (createBtn) createBtn.classList.remove("hidden");
+    }
+
     const elections = await fetchJson(`${API_BASE_URL}/elections`);
     if (!elections.length) {
-        electionsListEl.innerHTML = `<p class="text-gray-400 col-span-3">No elections available.</p>`;
+      electionsListEl.innerHTML = `<p class="text-gray-400 col-span-3">No elections available.</p>`;
       return;
     }
-    electionsListEl.innerHTML = elections.map(electionCard).join("");
+    electionsListEl.innerHTML = elections.map(e => electionCard(e, me.role)).join("");
   } catch (_) {
     window.location.href = "./login.html";
   }
