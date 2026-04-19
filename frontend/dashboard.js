@@ -1,8 +1,13 @@
+import { renderNavbar, renderFooter, loadNavbarUser, showAlert } from "./components.js";
+
 const API_BASE_URL = "/api";
 
-const whoamiEl = document.getElementById("whoami");
 const electionsListEl = document.getElementById("elections-list");
-const logoutBtn = document.getElementById("logout-btn");
+const rolePanelEl = document.getElementById("role-panel");
+
+// Initialize shared components
+renderNavbar({ title: "American Dream Election", showUser: true });
+renderFooter();
 
 async function fetchJson(url, options = {}) {
   const response = await fetch(url, { credentials: "include", ...options });
@@ -12,6 +17,111 @@ async function fetchJson(url, options = {}) {
   }
   return response.json();
 }
+
+/* ------------------------------------------------------------------ */
+/*  Role-specific dashboard panels                                    */
+/* ------------------------------------------------------------------ */
+
+function renderRolePanel(user) {
+  if (!user || !user.role) return;
+
+  rolePanelEl.classList.remove("hidden");
+
+  const panels = {
+    admin: `
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-red-100 text-red-600 text-lg font-bold">A</span>
+          <div>
+            <h3 class="font-semibold text-gray-800">Admin Panel</h3>
+            <p class="text-sm text-gray-500">System administration tools</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+            <span class="text-2xl">&#128101;</span>
+            <span class="text-sm font-medium text-gray-700">Manage Users</span>
+          </a>
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+            <span class="text-2xl">&#127963;</span>
+            <span class="text-sm font-medium text-gray-700">Societies</span>
+          </a>
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+            <span class="text-2xl">&#128202;</span>
+            <span class="text-sm font-medium text-gray-700">Audit Logs</span>
+          </a>
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+            <span class="text-2xl">&#9881;</span>
+            <span class="text-sm font-medium text-gray-700">Settings</span>
+          </a>
+        </div>
+      </div>`,
+
+    officer: `
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-purple-100 text-purple-600 text-lg font-bold">O</span>
+          <div>
+            <h3 class="font-semibold text-gray-800">Officer Tools</h3>
+            <p class="text-sm text-gray-500">Election management &amp; oversight</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
+            <span class="text-2xl">&#128203;</span>
+            <span class="text-sm font-medium text-gray-700">Create Election</span>
+          </a>
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
+            <span class="text-2xl">&#128200;</span>
+            <span class="text-sm font-medium text-gray-700">Participation</span>
+          </a>
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
+            <span class="text-2xl">&#128221;</span>
+            <span class="text-sm font-medium text-gray-700">Reports</span>
+          </a>
+        </div>
+      </div>`,
+
+    employee: `
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 text-lg font-bold">E</span>
+          <div>
+            <h3 class="font-semibold text-gray-800">Employee Dashboard</h3>
+            <p class="text-sm text-gray-500">Your assigned societies &amp; tasks</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition text-center">
+            <span class="text-2xl">&#127963;</span>
+            <span class="text-sm font-medium text-gray-700">My Societies</span>
+          </a>
+          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition text-center">
+            <span class="text-2xl">&#128203;</span>
+            <span class="text-sm font-medium text-gray-700">Pending Tasks</span>
+          </a>
+        </div>
+      </div>`,
+
+    member: `
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-green-100 text-green-600 text-lg font-bold">M</span>
+          <div>
+            <h3 class="font-semibold text-gray-800">Welcome Back!</h3>
+            <p class="text-sm text-gray-500">Your voting hub</p>
+          </div>
+        </div>
+        <p class="text-gray-600 text-sm">Browse the elections below to cast your vote or check results. Your participation matters!</p>
+      </div>`,
+  };
+
+  rolePanelEl.innerHTML = panels[user.role] || "";
+}
+
+/* ------------------------------------------------------------------ */
+/*  Election cards                                                    */
+/* ------------------------------------------------------------------ */
 
 function electionCard(e, role) {
   const statusColors = {
@@ -65,20 +175,27 @@ function electionCard(e, role) {
       </div>
       <div>
         <p class="text-sm text-gray-500">${e.society_name}</p>
-        <p class="text-xs text-gray-400 mt-0.5">${e.start_date || ""} → ${e.end_date || ""}</p>
+        <p class="text-xs text-gray-400 mt-0.5">${e.start_date || ""} &rarr; ${e.end_date || ""}</p>
       </div>
       ${buttonsHtml}
     </article>
   `;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Main load                                                         */
+/* ------------------------------------------------------------------ */
+
 async function load() {
   try {
-    const me = await fetchJson(`${API_BASE_URL}/me`);
-    whoamiEl.textContent = `${me.first_name || ""} ${me.last_name || ""} (${me.role})`;
+    // Load user data into navbar + role panel
+    const user = await loadNavbarUser();
+    if (!user) return; // redirected to login
+
+    renderRolePanel(user);
 
     // Show "Create Election" button for employees and admins
-    if (me.role === "employee" || me.role === "admin") {
+    if (user.role === "employee" || user.role === "admin") {
       const createBtn = document.getElementById("create-election-btn");
       if (createBtn) createBtn.classList.remove("hidden");
     }
@@ -88,23 +205,11 @@ async function load() {
       electionsListEl.innerHTML = `<p class="text-gray-400 col-span-3">No elections available.</p>`;
       return;
     }
-    electionsListEl.innerHTML = elections.map(e => electionCard(e, me.role)).join("");
-  } catch (_) {
-    window.location.href = "./login.html";
+    electionsListEl.innerHTML = elections.map(e => electionCard(e, user.role)).join("");
+  } catch (err) {
+    showAlert("Failed to load dashboard. Please try again.", "error");
+    console.error(err);
   }
 }
-
-logoutBtn.addEventListener("click", async () => {
-  try {
-    await fetch(`${API_BASE_URL}/auth/logout`, {
-      method: "POST",
-      credentials: "include"
-    });
-  } finally {
-    localStorage.removeItem("sessionUser");
-    sessionStorage.removeItem("sessionUser");
-    window.location.href = "./login.html";
-  }
-});
 
 load();

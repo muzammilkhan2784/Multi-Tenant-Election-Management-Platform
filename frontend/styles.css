@@ -331,3 +331,29 @@ input[type="password"]:focus {
   margin: 8px 0;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Alert animations (used by components.js showAlert)                */
+/* ------------------------------------------------------------------ */
+
+@keyframes alertSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes alertSlideOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
