@@ -63,3 +63,34 @@ def get_election_by_id(db, election_id):
             (election_id,)
         )
         return cur.fetchone()
+
+
+def insert_election(db, society_id, created_by, name, start_date, end_date,
+                    description=None, instructions=None):
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO election
+                (society_id, created_by, name, start_date, end_date,
+                 description, instructions, status)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, 'draft')
+            RETURNING election_id, society_id, name, status,
+                      start_date, end_date, description, instructions
+            """,
+            (society_id, created_by, name, start_date, end_date,
+             description, instructions)
+        )
+        return cur.fetchone()
+
+
+def update_election_status(db, election_id, status):
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE election SET status = %s, updated_at = NOW()
+            WHERE election_id = %s
+            RETURNING election_id, status
+            """,
+            (status, election_id)
+        )
+        return cur.fetchone()

@@ -1,33 +1,32 @@
 """
-REST Layer — API Routes (Service Layer)
+REST Layer — API Routes
 
 Responsibility: HTTP interface only.
-  - Parses incoming JSON requests
-  - Calls the appropriate business-layer service function
+  - Parses incoming JSON
+  - Owns the transaction boundary using psycopg3's `with db:` context manager
+    (commits on success, rolls back automatically on any exception)
+  - Calls the appropriate business-layer service
   - Maps Python exceptions to HTTP status codes
   - Returns JSON responses
 
-Loose coupling: This layer does NOT contain any business logic,
-validation rules, or SQL. It only translates between HTTP and the
-business layer. Swapping Flask for another framework would only
-require changes here, not in the services or repositories.
+Loose coupling: Zero business logic or SQL lives here.
+Swapping Flask for another framework only requires changes in this file.
 
-Layer communication (top → bottom, one-way only):
-  REST layer (api_routes.py)
-      ↓ calls
-  Business layer (auth_service, election_service, voting_service, results_service)
-      ↓ calls
-  Data layer (repositories/*.py)
-      ↓ queries
-  PostgreSQL database
+Layer flow (one-way, top to bottom):
+  REST layer  →  Business layer (services/)  →  Data layer (repositories/)  →  PostgreSQL
 """
 
 from flask import Blueprint, request, session, jsonify
 from app.db import get_db
-from app.services import auth_service, election_service, voting_service, results_service
+from app.services import (
+    auth_service, election_service, voting_service,
+    results_service, ballot_service, user_service
+)
 
 api_bp = Blueprint("api", __name__)
 
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _require_login():
     if "user_id" not in session:
@@ -45,19 +44,27 @@ def _session_user():
     }
 
 
+def _serialize_election(e):
+    return {
+        "election_id": e["election_id"],
+        "name": e["name"],
+        "status": e["status"],
+        "society_name": e.get("society_name"),
+        "start_date": str(e["start_date"]) if e.get("start_date") else None,
+        "end_date": str(e["end_date"]) if e.get("end_date") else None,
+    }
+
+
 # ── Auth ──────────────────────────────────────────────────────────────────────
 
 @api_bp.route("/auth/login", methods=["POST"])
 def login():
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"message": "Invalid request body."}), 400
-
+    data = request.get_json(silent=True) or {}
     email = data.get("email", "").strip()
     password = data.get("password", "")
 
+    db = get_db()
     try:
-        db = get_db()
         user = auth_service.login(db, email, password)
     except ValueError as e:
         return jsonify({"message": str(e)}), 400
@@ -87,14 +94,7 @@ def me():
     err = _require_login()
     if err:
         return err
-
-    return jsonify({
-        "user_id": session["user_id"],
-        "society_id": session.get("society_id"),
-        "role": session["role"],
-        "first_name": session["first_name"],
-        "last_name": session["last_name"],
-    }), 200
+    return jsonify(_session_user()), 200
 
 
 # ── Elections ─────────────────────────────────────────────────────────────────
@@ -107,19 +107,27 @@ def list_elections():
 
     db = get_db()
     elections = election_service.get_elections_for_user(db, _session_user())
+    return jsonify([_serialize_election(e) for e in elections]), 200
 
-    result = []
-    for e in elections:
-        result.append({
-            "election_id": e["election_id"],
-            "name": e["name"],
-            "status": e["status"],
-            "society_name": e["society_name"],
-            "start_date": str(e["start_date"]) if e["start_date"] else None,
-            "end_date": str(e["end_date"]) if e["end_date"] else None,
-        })
 
-    return jsonify(result), 200
+@api_bp.route("/elections", methods=["POST"])
+def create_election():
+    """Employee/admin creates a new election in draft state."""
+    err = _require_login()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    try:
+        with db:
+            election = ballot_service.create_election(db, _session_user(), data)
+    except PermissionError as e:
+        return jsonify({"message": str(e)}), 403
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
+
+    return jsonify(election), 201
 
 
 @api_bp.route("/elections/<int:election_id>")
@@ -136,7 +144,6 @@ def get_election(election_id):
     except PermissionError as e:
         return jsonify({"message": str(e)}), 403
 
-    # Serialize dates
     e = data["election"]
     e["start_date"] = str(e["start_date"]) if e.get("start_date") else None
     e["end_date"] = str(e["end_date"]) if e.get("end_date") else None
@@ -144,19 +151,68 @@ def get_election(election_id):
     return jsonify(data), 200
 
 
-@api_bp.route("/elections/<int:election_id>/vote", methods=["POST"])
-def submit_vote(election_id):
+@api_bp.route("/elections/<int:election_id>/ballot", methods=["PUT"])
+def save_ballot(election_id):
+    """
+    Replace the entire ballot for a draft election.
+    Transaction owned here: `with db:` commits all inserts atomically
+    or rolls back everything if any insert fails.
+    """
     err = _require_login()
     if err:
         return err
 
-    data = request.get_json(silent=True)
-    if data is None:
-        return jsonify({"message": "Invalid request body."}), 400
+    ballot_data = request.get_json(silent=True) or {}
+    db = get_db()
+    try:
+        with db:
+            ballot_service.save_ballot(db, election_id, _session_user(), ballot_data)
+    except LookupError as e:
+        return jsonify({"message": str(e)}), 404
+    except PermissionError as e:
+        return jsonify({"message": str(e)}), 403
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
+
+    return jsonify({"message": "Ballot saved."}), 200
+
+
+@api_bp.route("/elections/<int:election_id>/publish", methods=["POST"])
+def publish_election(election_id):
+    """Transition election from draft → active."""
+    err = _require_login()
+    if err:
+        return err
 
     db = get_db()
     try:
-        voting_service.submit_vote(db, election_id, _session_user(), data)
+        with db:
+            ballot_service.publish_election(db, election_id, _session_user())
+    except LookupError as e:
+        return jsonify({"message": str(e)}), 404
+    except PermissionError as e:
+        return jsonify({"message": str(e)}), 403
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 409
+
+    return jsonify({"message": "Election is now active."}), 200
+
+
+@api_bp.route("/elections/<int:election_id>/vote", methods=["POST"])
+def submit_vote(election_id):
+    """
+    Submit a vote. Transaction owned here: all inserts commit together
+    or roll back together if anything fails.
+    """
+    err = _require_login()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    try:
+        with db:
+            voting_service.submit_vote(db, election_id, _session_user(), data)
     except LookupError as e:
         return jsonify({"message": str(e)}), 404
     except PermissionError as e:
@@ -184,3 +240,83 @@ def get_results(election_id):
         return jsonify({"message": str(e)}), 409
 
     return jsonify(data), 200
+
+
+# ── Societies (for election creation form) ────────────────────────────────────
+
+@api_bp.route("/societies")
+def list_societies():
+    err = _require_login()
+    if err:
+        return err
+
+    from app.repositories import society_repository
+    su = _session_user()
+    db = get_db()
+
+    if su["role"] == "admin":
+        societies = society_repository.list_societies(db)
+    elif su["role"] == "employee":
+        ids = society_repository.get_assigned_society_ids(db, su["user_id"])
+        societies = society_repository.list_societies(db, society_ids=ids)
+    else:
+        return jsonify({"message": "Not authorized."}), 403
+
+    return jsonify([dict(s) for s in societies]), 200
+
+
+# ── Admin — User management ───────────────────────────────────────────────────
+
+@api_bp.route("/users")
+def list_users():
+    err = _require_login()
+    if err:
+        return err
+
+    db = get_db()
+    try:
+        users = user_service.list_users(db, _session_user())
+    except PermissionError as e:
+        return jsonify({"message": str(e)}), 403
+
+    return jsonify(users), 200
+
+
+@api_bp.route("/users", methods=["POST"])
+def create_user():
+    err = _require_login()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    try:
+        with db:
+            user = user_service.create_user(db, _session_user(), data)
+    except PermissionError as e:
+        return jsonify({"message": str(e)}), 403
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
+
+    return jsonify(user), 201
+
+
+@api_bp.route("/users/<int:user_id>", methods=["PUT"])
+def update_user(user_id):
+    err = _require_login()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    try:
+        with db:
+            user = user_service.update_user(db, _session_user(), user_id, data)
+    except PermissionError as e:
+        return jsonify({"message": str(e)}), 403
+    except LookupError as e:
+        return jsonify({"message": str(e)}), 404
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
+
+    return jsonify(user), 200

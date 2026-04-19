@@ -1,2 +1,21 @@
+# Dependencies
 node_modules/
+
+# Environment variables — never commit secrets
 .env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
