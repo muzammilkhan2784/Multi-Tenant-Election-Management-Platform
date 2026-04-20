@@ -276,6 +276,77 @@ def get_results(election_id):
     return jsonify(data), 200
 
 
+# ── Admin — Society management ────────────────────────────────────────────────
+
+@api_bp.route("/societies", methods=["POST"])
+def create_society():
+    err = _require_login()
+    if err:
+        return err
+    if _session_user()["role"] != "admin":
+        return jsonify({"message": "Admins only."}), 403
+
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    description = (data.get("description") or "").strip()
+    if not name:
+        return jsonify({"message": "Society name is required."}), 400
+
+    from app.repositories import society_repository
+    db = get_db()
+    with db:
+        society = society_repository.insert_society(db, name, description)
+    return jsonify(dict(society)), 201
+
+
+@api_bp.route("/societies/assignments")
+def list_assignments():
+    err = _require_login()
+    if err:
+        return err
+    if _session_user()["role"] != "admin":
+        return jsonify({"message": "Admins only."}), 403
+
+    from app.repositories import society_repository
+    db = get_db()
+    return jsonify([dict(a) for a in society_repository.list_assignments(db)]), 200
+
+
+@api_bp.route("/users/<int:user_id>/societies", methods=["POST"])
+def assign_society(user_id):
+    err = _require_login()
+    if err:
+        return err
+    if _session_user()["role"] != "admin":
+        return jsonify({"message": "Admins only."}), 403
+
+    data = request.get_json(silent=True) or {}
+    society_id = data.get("society_id")
+    if not society_id:
+        return jsonify({"message": "society_id is required."}), 400
+
+    from app.repositories import society_repository
+    db = get_db()
+    with db:
+        society_repository.assign_employee(db, user_id, society_id)
+    return jsonify({"message": "Assigned."}), 200
+
+
+@api_bp.route("/users/<int:user_id>/societies/<int:society_id>", methods=["DELETE"])
+def unassign_society(user_id, society_id):
+    err = _require_login()
+    if err:
+        return err
+    if _session_user()["role"] != "admin":
+        return jsonify({"message": "Admins only."}), 403
+
+    from app.repositories import society_repository
+    db = get_db()
+    with db:
+        society_repository.unassign_employee(db, user_id, society_id)
+    return jsonify({"message": "Unassigned."}), 200
+
+
 # ── Admin — User management ───────────────────────────────────────────────────
 
 @api_bp.route("/users")
