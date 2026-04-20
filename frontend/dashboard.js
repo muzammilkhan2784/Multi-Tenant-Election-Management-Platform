@@ -92,7 +92,7 @@ function renderRolePanel(user) {
             <span class="text-2xl">&#128200;</span>
             <span class="text-sm font-medium text-gray-700">Participation</span>
           </a>
-          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition text-center">
+          <a href="./pending-tasks.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition text-center">
             <span class="text-2xl">&#128203;</span>
             <span class="text-sm font-medium text-gray-700">Pending Tasks</span>
           </a>
@@ -191,8 +191,8 @@ async function load() {
 
     renderRolePanel(user);
 
-    // Show "Create Election" button for employees and admins
-    if (user.role === "employee" || user.role === "admin") {
+    // Show "Create Election" button for admins only
+    if (user.role === "admin") {
       const createBtn = document.getElementById("create-election-btn");
       if (createBtn) createBtn.classList.remove("hidden");
     }
