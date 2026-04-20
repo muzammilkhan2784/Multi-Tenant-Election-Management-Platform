@@ -34,6 +34,7 @@ def login(db, email, password):
         "user_id": user["user_id"],
         "society_id": user["society_id"],
         "role": user["role"],
+        "email": user["email"],
         "first_name": user["first_name"],
         "last_name": user["last_name"],
     }
