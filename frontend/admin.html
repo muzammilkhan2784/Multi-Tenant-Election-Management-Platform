@@ -27,6 +27,10 @@
           class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
           Assignments
         </button>
+        <button id="tab-audit" onclick="switchTab('audit')"
+          class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+          Audit Logs
+        </button>
       </div>
 
       <!-- Users Tab -->
@@ -169,6 +173,47 @@
             <tbody id="assignments-table-body" class="divide-y divide-gray-50"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Audit Logs Tab -->
+      <div id="panel-audit" class="hidden space-y-6">
+
+        <!-- Ballot Edit Activity -->
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">Ballot Edit Activity</h2>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm min-w-[600px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">When</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">User</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Election</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Action</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-ballot-body" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Vote Activity -->
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">Vote Activity</h2>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm min-w-[500px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">When</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Member</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Election</th>
+                </tr>
+              </thead>
+              <tbody id="audit-votes-body" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
 
     </main>

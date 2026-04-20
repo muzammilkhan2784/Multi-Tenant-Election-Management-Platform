@@ -46,6 +46,10 @@ function renderRolePanel(user) {
             <span class="text-2xl">&#127963;</span>
             <span class="text-sm font-medium text-gray-700">Societies</span>
           </a>
+          <a href="./admin.html?tab=audit" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+            <span class="text-2xl">&#128202;</span>
+            <span class="text-sm font-medium text-gray-700">Audit Logs</span>
+          </a>
         </div>
       </div>`,
 
