@@ -35,20 +35,21 @@ export function renderNavbar(opts = {}) {
     : "";
 
   const userSection = showUser
-    ? `<div class="flex items-center gap-4">
+    ? `<div class="flex items-center gap-2 sm:gap-3">
          <span id="nav-whoami" class="text-sm text-gray-500 hidden sm:block"></span>
-         <span id="nav-role-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+         <span id="nav-role-badge" class="hidden sm:inline-flex text-xs font-semibold px-2.5 py-1 rounded-full"></span>
          ${backBtn}
          <a href="./settings.html" title="Settings"
-           class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg transition">
+           class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-2.5 py-2 rounded-lg transition">
            &#9881;
          </a>
          <button id="nav-logout-btn"
-           class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition">
-           Logout
+           class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg transition">
+           <span class="hidden sm:inline">Logout</span>
+           <span class="sm:hidden">&#x2192;</span>
          </button>
        </div>`
-    : (showBack ? `<div class="flex items-center gap-4">${backBtn}</div>` : "");
+    : (showBack ? `<div class="flex items-center gap-2">${backBtn}</div>` : "");
 
   target.innerHTML = `
     <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
