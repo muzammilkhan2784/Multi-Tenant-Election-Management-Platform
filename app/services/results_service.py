@@ -33,6 +33,8 @@ def get_results(db, election_id, session_user):
     if role == "officer":
         if election["society_id"] != session_user["society_id"]:
             raise PermissionError("Not authorized to view this election.")
+        if election["status"] != "completed":
+            raise PermissionError("Results are only available after the election is completed.")
     elif role == "employee":
         assigned = society_repository.get_assigned_society_ids(db, session_user["user_id"])
         if election["society_id"] not in assigned:
