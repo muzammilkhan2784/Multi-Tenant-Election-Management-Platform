@@ -72,6 +72,10 @@ def login():
     except PermissionError as e:
         return jsonify({"message": str(e)}), 401
 
+    from app.repositories import user_repository
+    with db:
+        user_repository.update_last_login(db, user["user_id"])
+
     session.clear()
     session["user_id"] = user["user_id"]
     session["society_id"] = user["society_id"]
@@ -291,6 +295,30 @@ def publish_election(election_id):
     return jsonify({"message": "Election is now active."}), 200
 
 
+@api_bp.route("/elections/<int:election_id>/members")
+def get_member_vote_status(election_id):
+    """Officer/employee/admin: who has voted and who hasn't for a specific election."""
+    err = _require_login()
+    if err:
+        return err
+    su = _session_user()
+    if su["role"] not in ("officer", "employee", "admin"):
+        return jsonify({"message": "Not authorized."}), 403
+
+    from app.repositories import vote_repository
+    db = get_db()
+    rows = vote_repository.get_member_vote_status(db, election_id)
+    return jsonify([
+        {
+            "user_id":     r["user_id"],
+            "member_name": r["member_name"],
+            "email":       r["email"],
+            "has_voted":   r["has_voted"],
+        }
+        for r in rows
+    ]), 200
+
+
 @api_bp.route("/elections/participation")
 def get_participation():
     """Officer sees turnout stats for all active elections in their society."""
@@ -299,8 +327,8 @@ def get_participation():
         return err
 
     su = _session_user()
-    if su["role"] not in ("officer", "admin"):
-        return jsonify({"message": "Officers and admins only."}), 403
+    if su["role"] not in ("officer", "employee", "admin"):
+        return jsonify({"message": "Officers, employees, and admins only."}), 403
     if not su["society_id"]:
         return jsonify({"message": "You are not assigned to a society."}), 400
 
@@ -373,6 +401,49 @@ def get_results(election_id):
         return jsonify({"message": str(e)}), 409
 
     return jsonify(data), 200
+
+
+# ── Admin Reports ─────────────────────────────────────────────────────────────
+
+@api_bp.route("/reports")
+def get_reports():
+    err = _require_login()
+    if err:
+        return err
+    if _session_user()["role"] != "admin":
+        return jsonify({"message": "Admins only."}), 403
+
+    from app.repositories import audit_repository
+    db = get_db()
+    society_stats = audit_repository.get_society_stats(db)
+    system_stats  = audit_repository.get_system_stats(db)
+
+    return jsonify({
+        "society_stats": [
+            {
+                "society_id":          r["society_id"],
+                "name":                r["name"],
+                "total_elections":     r["total_elections"],
+                "active_elections":    r["active_elections"],
+                "completed_elections": r["completed_elections"],
+                "member_count":        r["member_count"],
+                "avg_turnout":         float(r["avg_turnout"]),
+            }
+            for r in society_stats
+        ],
+        "system_stats": {
+            "active_elections":    system_stats["active_elections"],
+            "draft_elections":     system_stats["draft_elections"],
+            "completed_elections": system_stats["completed_elections"],
+            "total_users":         system_stats["total_users"],
+            "active_users":        system_stats["active_users"],
+            "members":             system_stats["members"],
+            "officers":            system_stats["officers"],
+            "employees":           system_stats["employees"],
+            "admins":              system_stats["admins"],
+            "recent_logins":       system_stats["recent_logins"],
+        },
+    }), 200
 
 
 # ── Audit Logs ────────────────────────────────────────────────────────────────
