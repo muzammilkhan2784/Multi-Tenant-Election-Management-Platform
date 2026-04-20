@@ -8,10 +8,13 @@ Rules enforced here:
   - Ballots can only be edited when the election is in draft state
   - Each office must have votes_allowed >= 1
   - Each initiative must have at least 2 options
-  - Publishing requires at least one office on the ballot
+  - Publishing requires at least one office or initiative on the ballot
 
 Transaction management: This service does NOT call db.commit().
 The REST layer owns the transaction boundary via `with db:`.
+The SELECT FOR UPDATE in save_ballot locks the election row for the
+duration of the transaction, preventing two employees from overwriting
+each other's ballot changes concurrently.
 """
 
 from app.repositories import (
@@ -63,7 +66,11 @@ def save_ballot(db, election_id, session_user, ballot_data):
     """
     Replaces the entire ballot for a draft election in one operation.
     Deletes existing offices/initiatives first, then inserts new ones.
-    No commit here — the route layer wraps this in `with db:`.
+
+    Uses SELECT FOR UPDATE to lock the election row — if two employees try
+    to save at the same time, the second one blocks until the first commits,
+    preventing a lost-update race. No commit here — the route layer wraps
+    this in `with db:`.
     """
     role = session_user["role"]
     user_id = session_user["user_id"]
@@ -71,7 +78,8 @@ def save_ballot(db, election_id, session_user, ballot_data):
     if role not in ("employee", "admin"):
         raise PermissionError("Only employees and admins can edit ballots.")
 
-    election = election_repository.get_election_by_id(db, election_id)
+    # Lock the row — prevents concurrent saves from racing
+    election = election_repository.get_election_for_update(db, election_id)
     if not election:
         raise LookupError("Election not found.")
 
@@ -150,7 +158,8 @@ def publish_election(db, election_id, session_user):
     if role not in ("employee", "admin"):
         raise PermissionError("Only employees and admins can publish elections.")
 
-    election = election_repository.get_election_by_id(db, election_id)
+    # Lock the row during publish to prevent race conditions
+    election = election_repository.get_election_for_update(db, election_id)
     if not election:
         raise LookupError("Election not found.")
 
@@ -163,11 +172,13 @@ def publish_election(db, election_id, session_user):
             raise PermissionError("You are not assigned to this election's society.")
 
     offices = office_repository.get_offices_for_election(db, election_id)
-    if not offices:
+    initiatives = initiative_repository.get_initiatives_for_election(db, election_id)
+    if not offices and not initiatives:
         raise ValueError("Cannot publish an election with an empty ballot.")
 
     election_repository.update_election_status(db, election_id, "active")
 
     audit_repository.insert_audit_event(
-        db, election_id, user_id, "election_published", None
+        db, election_id, user_id, "election_published",
+        "Election published — status changed from draft to active."
     )

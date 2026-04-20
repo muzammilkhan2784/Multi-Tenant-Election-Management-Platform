@@ -73,6 +73,47 @@ def insert_initiative_vote(db, vote_id, initiative_id, option_id):
         )
 
 
+def refresh_election_results(db):
+    """
+    Calls the stored procedure that refreshes both materialized views.
+    Run this after votes are submitted or when an election is completed.
+    """
+    with db.cursor() as cur:
+        cur.execute("CALL refresh_election_results()")
+
+
+def get_candidate_results_from_view(db, election_id):
+    """Read pre-computed candidate tallies from the materialized view."""
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT office_id, office_title, office_order,
+                   candidate_id, candidate_name, candidate_order, vote_count
+            FROM mv_candidate_results
+            WHERE election_id = %s
+            ORDER BY office_order, candidate_order
+            """,
+            (election_id,)
+        )
+        return cur.fetchall()
+
+
+def get_initiative_results_from_view(db, election_id):
+    """Read pre-computed initiative tallies from the materialized view."""
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT initiative_id, initiative_title, initiative_order,
+                   option_id, option_label, option_order, vote_count
+            FROM mv_initiative_results
+            WHERE election_id = %s
+            ORDER BY initiative_order, option_order
+            """,
+            (election_id,)
+        )
+        return cur.fetchall()
+
+
 def get_office_results(db, election_id):
     with db.cursor() as cur:
         cur.execute(
