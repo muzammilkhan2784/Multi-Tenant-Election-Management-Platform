@@ -87,6 +87,14 @@ def update_user(db, user_id, updates):
         return cur.fetchone()
 
 
+def update_last_login(db, user_id):
+    with db.cursor() as cur:
+        cur.execute(
+            'UPDATE "user" SET last_login = NOW() WHERE user_id = %s',
+            (user_id,)
+        )
+
+
 def get_assigned_society_ids(db, user_id):
     with db.cursor() as cur:
         cur.execute(

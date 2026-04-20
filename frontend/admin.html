@@ -31,6 +31,10 @@
           class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
           Audit Logs
         </button>
+        <button id="tab-reports" onclick="switchTab('reports')"
+          class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+          Reports
+        </button>
       </div>
 
       <!-- Users Tab -->
@@ -213,6 +217,37 @@
             </table>
           </div>
         </div>
+
+      </div>
+
+      <!-- Reports Tab -->
+      <div id="panel-reports" class="hidden space-y-6">
+
+        <!-- System Stats -->
+        <section>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">System Statistics</h2>
+          <div id="system-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- Society Stats -->
+        <section>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">Society Statistics</h2>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm min-w-[600px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Society</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Members</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Total Elections</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Active</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Completed</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Avg Turnout</th>
+                </tr>
+              </thead>
+              <tbody id="society-stats-body" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </section>
 
       </div>
 
