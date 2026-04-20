@@ -73,6 +73,35 @@ def insert_initiative_vote(db, vote_id, initiative_id, option_id):
         )
 
 
+def get_participation(db, society_id):
+    """
+    For each active election in the given society, return total eligible
+    voters (active members + officers) and how many have voted so far.
+    """
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT e.election_id, e.name,
+                   e.start_date, e.end_date,
+                   COUNT(DISTINCT u.user_id)  AS total_eligible,
+                   COUNT(DISTINCT v.user_id)  AS voted_count
+            FROM election e
+            JOIN "user" u
+                ON u.society_id = e.society_id
+               AND u.role IN ('member', 'officer')
+               AND u.status = 'active'
+            LEFT JOIN vote v
+                ON v.election_id = e.election_id
+            WHERE e.society_id = %s
+              AND e.status = 'active'
+            GROUP BY e.election_id, e.name, e.start_date, e.end_date
+            ORDER BY e.start_date
+            """,
+            (society_id,)
+        )
+        return cur.fetchall()
+
+
 def refresh_election_results(db):
     """
     Calls the stored procedure that refreshes both materialized views.

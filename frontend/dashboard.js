@@ -63,7 +63,7 @@ function renderRolePanel(user) {
             <span class="text-2xl">&#128203;</span>
             <span class="text-sm font-medium text-gray-700">Create Election</span>
           </a>
-          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
+          <a href="./participation.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
             <span class="text-2xl">&#128200;</span>
             <span class="text-sm font-medium text-gray-700">Participation</span>
           </a>
