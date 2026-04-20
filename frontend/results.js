@@ -32,30 +32,28 @@ async function loadResults() {
   }
   const data = await response.json();
 
-  const officeGroups = groupBy(data.offices, "office_id");
-  officeResults.innerHTML = Object.values(officeGroups).map((rows) => `
+  officeResults.innerHTML = data.offices.map((office) => `
     <article class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-      <h3 class="font-semibold text-gray-800 text-base mb-4">${rows[0].title}</h3>
+      <h3 class="font-semibold text-gray-800 text-base mb-4">${office.office_title}</h3>
       <div class="space-y-2">
-        ${rows.map((r) => `
+        ${office.candidates.map((c) => `
           <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-            <span class="text-gray-600">${r.name}</span>
-            <span class="font-bold text-indigo-600">${r.votes} votes</span>
+            <span class="text-gray-600">${c.candidate_name}</span>
+            <span class="font-bold text-indigo-600">${c.vote_count} votes</span>
           </div>
         `).join("")}
       </div>
     </article>
   `).join("");
 
-  const initiativeGroups = groupBy(data.initiatives, "initiative_id");
-  initiativeResults.innerHTML = Object.values(initiativeGroups).map((rows) => `
+  initiativeResults.innerHTML = data.initiatives.map((initiative) => `
     <article class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-      <h3 class="font-semibold text-gray-800 text-base mb-4">${rows[0].title}</h3>
+      <h3 class="font-semibold text-gray-800 text-base mb-4">${initiative.initiative_title}</h3>
       <div class="space-y-2">
-        ${rows.map((r) => `
+        ${initiative.options.map((o) => `
           <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-            <span class="text-gray-600">${r.label}</span>
-            <span class="font-bold text-indigo-600">${r.votes} votes</span>
+            <span class="text-gray-600">${o.option_label}</span>
+            <span class="font-bold text-indigo-600">${o.vote_count} votes</span>
           </div>
         `).join("")}
       </div>
