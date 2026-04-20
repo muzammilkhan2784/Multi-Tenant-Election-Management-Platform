@@ -39,6 +39,7 @@ def _session_user():
         "user_id": session["user_id"],
         "society_id": session.get("society_id"),
         "role": session["role"],
+        "email": session.get("email", ""),
         "first_name": session["first_name"],
         "last_name": session["last_name"],
     }
@@ -75,6 +76,7 @@ def login():
     session["user_id"] = user["user_id"]
     session["society_id"] = user["society_id"]
     session["role"] = user["role"]
+    session["email"] = user["email"]
     session["first_name"] = user["first_name"]
     session["last_name"] = user["last_name"]
 
@@ -95,6 +97,74 @@ def me():
     if err:
         return err
     return jsonify(_session_user()), 200
+
+
+@api_bp.route("/me", methods=["PUT"])
+def update_me():
+    """Any logged-in user can update their own first/last name."""
+    err = _require_login()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    updates = {}
+    if "first_name" in data:
+        updates["first_name"] = data["first_name"].strip()
+    if "last_name" in data:
+        updates["last_name"] = data["last_name"].strip()
+
+    if not updates:
+        return jsonify({"message": "Nothing to update."}), 400
+
+    from app.repositories import user_repository
+    db = get_db()
+    with db:
+        user = user_repository.update_user(db, session["user_id"], updates)
+    if not user:
+        return jsonify({"message": "User not found."}), 404
+
+    session["first_name"] = user["first_name"]
+    session["last_name"] = user["last_name"]
+    return jsonify(dict(user)), 200
+
+
+@api_bp.route("/me/password", methods=["PUT"])
+def change_password():
+    """Any logged-in user can change their own password."""
+    err = _require_login()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    current = data.get("current_password", "")
+    new_pw  = data.get("new_password", "")
+
+    if not current or not new_pw:
+        return jsonify({"message": "Current and new password are required."}), 400
+    if len(new_pw) < 8:
+        return jsonify({"message": "New password must be at least 8 characters."}), 400
+
+    import bcrypt
+    from app.repositories import user_repository
+    db = get_db()
+    row = user_repository.get_user_by_id(db, session["user_id"])
+    # get_user_by_id doesn't return password_hash — fetch it separately
+    with db.cursor() as cur:
+        cur.execute('SELECT password_hash FROM "user" WHERE user_id = %s', (session["user_id"],))
+        pw_row = cur.fetchone()
+
+    if not pw_row or not bcrypt.checkpw(current.encode(), pw_row["password_hash"].encode()):
+        return jsonify({"message": "Current password is incorrect."}), 400
+
+    new_hash = bcrypt.hashpw(new_pw.encode(), bcrypt.gensalt(10)).decode()
+    with db:
+        with db.cursor() as cur:
+            cur.execute(
+                'UPDATE "user" SET password_hash = %s, updated_at = NOW() WHERE user_id = %s',
+                (new_hash, session["user_id"])
+            )
+
+    return jsonify({"message": "Password updated."}), 200
 
 
 # ── Societies ─────────────────────────────────────────────────────────────────

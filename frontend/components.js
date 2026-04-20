@@ -39,6 +39,10 @@ export function renderNavbar(opts = {}) {
          <span id="nav-whoami" class="text-sm text-gray-500 hidden sm:block"></span>
          <span id="nav-role-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full"></span>
          ${backBtn}
+         <a href="./settings.html" title="Settings"
+           class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg transition">
+           &#9881;
+         </a>
          <button id="nav-logout-btn"
            class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition">
            Logout
