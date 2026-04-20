@@ -329,12 +329,19 @@ def get_participation():
     su = _session_user()
     if su["role"] not in ("officer", "employee", "admin"):
         return jsonify({"message": "Officers, employees, and admins only."}), 403
-    if not su["society_id"]:
-        return jsonify({"message": "You are not assigned to a society."}), 400
 
-    from app.repositories import vote_repository
+    from app.repositories import vote_repository, user_repository
     db = get_db()
-    rows = vote_repository.get_participation(db, su["society_id"])
+
+    if su["role"] == "employee":
+        society_ids = user_repository.get_assigned_society_ids(db, su["user_id"])
+        if not society_ids:
+            return jsonify({"message": "You are not assigned to a society."}), 400
+        rows = vote_repository.get_participation_for_societies(db, society_ids)
+    else:
+        if not su["society_id"]:
+            return jsonify({"message": "You are not assigned to a society."}), 400
+        rows = vote_repository.get_participation(db, su["society_id"])
     return jsonify([
         {
             "election_id":     r["election_id"],
