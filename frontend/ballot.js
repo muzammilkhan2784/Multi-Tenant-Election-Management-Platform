@@ -69,6 +69,17 @@ function render(data) {
 
 async function load() {
   try {
+    // Check if user already voted — if so, block access
+    const votedRes = await fetch(`${API_BASE_URL}/elections/${electionId}/voted`, { credentials: "include" });
+    if (votedRes.ok) {
+      const { voted } = await votedRes.json();
+      if (voted) {
+        form.innerHTML = "";
+        setMessage("You have already voted in this election.", false);
+        return;
+      }
+    }
+
     const response = await fetch(`${API_BASE_URL}/elections/${electionId}`, { credentials: "include" });
     if (!response.ok) throw new Error("Unable to load election.");
     const data = await response.json();

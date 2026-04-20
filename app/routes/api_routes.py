@@ -221,6 +221,17 @@ def publish_election(election_id):
     return jsonify({"message": "Election is now active."}), 200
 
 
+@api_bp.route("/elections/<int:election_id>/voted")
+def check_voted(election_id):
+    err = _require_login()
+    if err:
+        return err
+    db = get_db()
+    from app.repositories import vote_repository
+    voted = vote_repository.has_user_voted(db, session["user_id"], election_id)
+    return jsonify({"voted": voted}), 200
+
+
 @api_bp.route("/elections/<int:election_id>/vote", methods=["POST"])
 def submit_vote(election_id):
     """
