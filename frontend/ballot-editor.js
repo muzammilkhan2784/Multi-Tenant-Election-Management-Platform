@@ -85,15 +85,18 @@ function candidateRowHtml(candidate = null, idx) {
   const name  = candidate?.name ?? "";
   const title = candidate?.title_position ?? "";
   const bio   = candidate?.biography ?? "";
+  const photo = candidate?.photo_url ?? "";
   return `
   <div class="candidate-row flex gap-2 items-start" data-candidate="${idx}">
-    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <div class="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
       <input type="text" placeholder="Candidate name" value="${name}"
         class="cand-name px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
       <input type="text" placeholder="Title/Position" value="${title}"
         class="cand-title px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
       <input type="text" placeholder="Biography (optional)" value="${bio}"
         class="cand-bio px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      <input type="url" placeholder="Photo URL (optional)" value="${photo}"
+        class="cand-photo px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
     </div>
     <button class="remove-candidate text-red-300 hover:text-red-500 text-lg leading-none mt-2 transition">×</button>
   </div>`;
@@ -181,7 +184,7 @@ function readBallot() {
       name:           row.querySelector(".cand-name").value.trim(),
       title_position: row.querySelector(".cand-title").value.trim(),
       biography:      row.querySelector(".cand-bio").value.trim(),
-      photo_url:      "",
+      photo_url:      row.querySelector(".cand-photo").value.trim(),
     })).filter(c => c.name),
   }));
 

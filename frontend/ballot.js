@@ -30,7 +30,8 @@ function render(data) {
       <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-300 cursor-pointer transition">
         <input type="${type}" name="${name}" value="${c.candidate_id}"
           class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" />
-        <span class="text-gray-700 font-medium">${c.name}</span>
+        ${c.photo_url ? `<img src="${c.photo_url}" alt="${c.name}" class="w-10 h-10 rounded-full object-cover border border-gray-200" onerror="this.style.display='none'" />` : ""}
+        <span class="text-gray-700 font-medium">${c.name}${c.title_position ? `<span class="text-xs text-gray-400 font-normal ml-1">${c.title_position}</span>` : ""}</span>
       </label>
     `).join("");
     return `
