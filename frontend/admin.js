@@ -200,6 +200,8 @@ async function init() {
     return;
   }
   await Promise.all([loadUsers(), loadSocieties()]);
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  if (tab === "societies" || tab === "assignments") switchTab(tab);
 }
 
 init();
