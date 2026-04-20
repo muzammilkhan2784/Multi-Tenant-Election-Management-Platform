@@ -348,6 +348,49 @@ def get_participation():
     ]), 200
 
 
+@api_bp.route("/elections/pending")
+def get_pending_tasks():
+    """Employee sees draft elections in their assigned societies."""
+    err = _require_login()
+    if err:
+        return err
+    su = _session_user()
+    if su["role"] != "employee":
+        return jsonify({"message": "Employees only."}), 403
+
+    from app.repositories import user_repository
+    db = get_db()
+    society_ids = user_repository.get_assigned_society_ids(db, su["user_id"])
+    if not society_ids:
+        return jsonify([]), 200
+
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT e.election_id, e.name, e.status, e.start_date, e.end_date,
+                   s.name AS society_name
+            FROM election e
+            JOIN society s ON s.society_id = e.society_id
+            WHERE e.society_id = ANY(%s) AND e.status = 'draft'
+            ORDER BY e.created_at DESC
+            """,
+            (society_ids,)
+        )
+        rows = cur.fetchall()
+
+    return jsonify([
+        {
+            "election_id":   r["election_id"],
+            "name":          r["name"],
+            "status":        r["status"],
+            "start_date":    str(r["start_date"]) if r["start_date"] else None,
+            "end_date":      str(r["end_date"]) if r["end_date"] else None,
+            "society_name":  r["society_name"],
+        }
+        for r in rows
+    ]), 200
+
+
 @api_bp.route("/elections/<int:election_id>/voted")
 def check_voted(election_id):
     err = _require_login()
