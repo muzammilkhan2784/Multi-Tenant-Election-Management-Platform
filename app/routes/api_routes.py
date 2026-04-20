@@ -291,6 +291,30 @@ def publish_election(election_id):
     return jsonify({"message": "Election is now active."}), 200
 
 
+@api_bp.route("/elections/<int:election_id>/members")
+def get_member_vote_status(election_id):
+    """Officer/employee/admin: who has voted and who hasn't for a specific election."""
+    err = _require_login()
+    if err:
+        return err
+    su = _session_user()
+    if su["role"] not in ("officer", "employee", "admin"):
+        return jsonify({"message": "Not authorized."}), 403
+
+    from app.repositories import vote_repository
+    db = get_db()
+    rows = vote_repository.get_member_vote_status(db, election_id)
+    return jsonify([
+        {
+            "user_id":     r["user_id"],
+            "member_name": r["member_name"],
+            "email":       r["email"],
+            "has_voted":   r["has_voted"],
+        }
+        for r in rows
+    ]), 200
+
+
 @api_bp.route("/elections/participation")
 def get_participation():
     """Officer sees turnout stats for all active elections in their society."""
@@ -299,8 +323,8 @@ def get_participation():
         return err
 
     su = _session_user()
-    if su["role"] not in ("officer", "admin"):
-        return jsonify({"message": "Officers and admins only."}), 403
+    if su["role"] not in ("officer", "employee", "admin"):
+        return jsonify({"message": "Officers, employees, and admins only."}), 403
     if not su["society_id"]:
         return jsonify({"message": "You are not assigned to a society."}), 400
 
