@@ -130,6 +130,32 @@ def get_participation(db, society_id):
         return cur.fetchall()
 
 
+def get_participation_for_societies(db, society_ids):
+    """Same as get_participation but for a list of society IDs (used by employees)."""
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT e.election_id, e.name,
+                   e.start_date, e.end_date,
+                   COUNT(DISTINCT u.user_id)  AS total_eligible,
+                   COUNT(DISTINCT v.user_id)  AS voted_count
+            FROM election e
+            JOIN "user" u
+                ON u.society_id = e.society_id
+               AND u.role IN ('member', 'officer')
+               AND u.status = 'active'
+            LEFT JOIN vote v
+                ON v.election_id = e.election_id
+            WHERE e.society_id = ANY(%s)
+              AND e.status = 'active'
+            GROUP BY e.election_id, e.name, e.start_date, e.end_date
+            ORDER BY e.start_date
+            """,
+            (society_ids,)
+        )
+        return cur.fetchall()
+
+
 def refresh_election_results(db):
     """
     Calls the stored procedure that refreshes both materialized views.
