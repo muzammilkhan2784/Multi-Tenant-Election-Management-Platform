@@ -87,6 +87,7 @@ election-system/
 │   ├── ballot-editor.html / ballot-editor.js
 │   ├── results.html / results.js
 │   ├── participation.html / participation.js
+│   ├── pending-tasks.html / pending-tasks.js
 │   ├── admin.html / admin.js
 │   ├── settings.html / settings.js
 │   └── components.js            # Shared navbar, footer, alerts
@@ -109,10 +110,10 @@ election-system/
 
 | Role | Access |
 |---|---|
-| `member` | Vote on active elections in their society |
-| `officer` | Vote + view voter participation stats + view completed election results |
-| `employee` | Create elections, build ballots, publish, view results |
-| `admin` | Everything + manage users, societies, and employee assignments |
+| `member` | Vote on active elections in their society; view results of completed elections |
+| `officer` | Vote + view voter participation (who voted/who hasn't) + view completed election results |
+| `employee` | Assigned to societies; build & publish ballots, view results, view participation, manage pending tasks |
+| `admin` | Everything + manage users, societies, employee assignments, audit logs, and reports |
 
 ---
 
@@ -145,7 +146,9 @@ draft → active → completed
 | GET | `/api/elections/<id>/voted` | Auth | Check if current user has voted |
 | POST | `/api/elections/<id>/vote` | Member/Officer | Submit vote |
 | GET | `/api/elections/<id>/results` | Employee/Admin/Officer | View results |
-| GET | `/api/elections/participation` | Officer/Admin | Turnout stats for active elections |
+| GET | `/api/elections/participation` | Officer/Employee/Admin | Turnout stats + member roster for active elections |
+| GET | `/api/elections/pending` | Employee | Draft elections in assigned societies needing a ballot |
+| GET | `/api/elections/<id>/members` | Officer/Employee/Admin | Per-election member voted/not-voted roster |
 | GET | `/api/societies` | Admin/Employee | List societies |
 | POST | `/api/societies` | Admin | Create society |
 | GET | `/api/societies/assignments` | Admin | List employee–society assignments |
@@ -154,6 +157,8 @@ draft → active → completed
 | PUT | `/api/users/<id>` | Admin | Update user (status, role, etc.) |
 | POST | `/api/users/<id>/societies` | Admin | Assign employee to society |
 | DELETE | `/api/users/<id>/societies/<sid>` | Admin | Remove employee from society |
+| GET | `/api/audit` | Admin | Ballot edit events + vote activity log |
+| GET | `/api/reports` | Admin | System-wide stats + per-society stats |
 
 ---
 
@@ -194,7 +199,7 @@ python3 database/seed.py
 python3 run.py
 
 # Production (Gunicorn)
-gunicorn wsgi:application
+gunicorn -w 2 -b 0.0.0.0:3000 "app:create_app()"
 ```
 
 ---
