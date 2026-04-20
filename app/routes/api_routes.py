@@ -221,6 +221,35 @@ def publish_election(election_id):
     return jsonify({"message": "Election is now active."}), 200
 
 
+@api_bp.route("/elections/participation")
+def get_participation():
+    """Officer sees turnout stats for all active elections in their society."""
+    err = _require_login()
+    if err:
+        return err
+
+    su = _session_user()
+    if su["role"] not in ("officer", "admin"):
+        return jsonify({"message": "Officers and admins only."}), 403
+    if not su["society_id"]:
+        return jsonify({"message": "You are not assigned to a society."}), 400
+
+    from app.repositories import vote_repository
+    db = get_db()
+    rows = vote_repository.get_participation(db, su["society_id"])
+    return jsonify([
+        {
+            "election_id":     r["election_id"],
+            "name":            r["name"],
+            "start_date":      str(r["start_date"]) if r["start_date"] else None,
+            "end_date":        str(r["end_date"]) if r["end_date"] else None,
+            "total_eligible":  r["total_eligible"],
+            "voted_count":     r["voted_count"],
+        }
+        for r in rows
+    ]), 200
+
+
 @api_bp.route("/elections/<int:election_id>/voted")
 def check_voted(election_id):
     err = _require_login()
