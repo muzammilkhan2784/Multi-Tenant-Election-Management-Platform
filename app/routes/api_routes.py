@@ -375,6 +375,46 @@ def get_results(election_id):
     return jsonify(data), 200
 
 
+# ── Audit Logs ────────────────────────────────────────────────────────────────
+
+@api_bp.route("/audit")
+def get_audit_logs():
+    err = _require_login()
+    if err:
+        return err
+    if _session_user()["role"] != "admin":
+        return jsonify({"message": "Admins only."}), 403
+
+    from app.repositories import audit_repository
+    db = get_db()
+    ballot_events = audit_repository.list_ballot_audit_events(db)
+    vote_events   = audit_repository.list_vote_activity(db)
+
+    return jsonify({
+        "ballot_events": [
+            {
+                "audit_id":       r["audit_id"],
+                "action":         r["action"],
+                "details":        r["details"],
+                "edited_at":      str(r["edited_at"]),
+                "election_name":  r["election_name"],
+                "user_name":      r["user_name"],
+                "user_email":     r["user_email"],
+            }
+            for r in ballot_events
+        ],
+        "vote_events": [
+            {
+                "submitted_at":   str(r["submitted_at"]),
+                "election_name":  r["election_name"],
+                "user_name":      r["user_name"],
+                "user_email":     r["user_email"],
+            }
+            for r in vote_events
+        ],
+    }), 200
+
+
 # ── Admin — Society management ────────────────────────────────────────────────
 
 @api_bp.route("/societies", methods=["POST"])
