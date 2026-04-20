@@ -38,21 +38,13 @@ function renderRolePanel(user) {
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <a href="./admin.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+          <a href="./admin.html?tab=users" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
             <span class="text-2xl">&#128101;</span>
             <span class="text-sm font-medium text-gray-700">Manage Users</span>
           </a>
-          <a href="./admin.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
+          <a href="./admin.html?tab=societies" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
             <span class="text-2xl">&#127963;</span>
             <span class="text-sm font-medium text-gray-700">Societies</span>
-          </a>
-          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
-            <span class="text-2xl">&#128202;</span>
-            <span class="text-sm font-medium text-gray-700">Audit Logs</span>
-          </a>
-          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 transition text-center">
-            <span class="text-2xl">&#9881;</span>
-            <span class="text-sm font-medium text-gray-700">Settings</span>
           </a>
         </div>
       </div>`,
