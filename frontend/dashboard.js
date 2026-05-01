@@ -55,21 +55,13 @@ function renderRolePanel(user) {
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-purple-100 text-purple-600 text-lg font-bold">O</span>
           <div>
             <h3 class="font-semibold text-gray-800">Officer Tools</h3>
-            <p class="text-sm text-gray-500">Election management &amp; oversight</p>
+            <p class="text-sm text-gray-500">Election oversight &amp; participation</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
-            <span class="text-2xl">&#128203;</span>
-            <span class="text-sm font-medium text-gray-700">Create Election</span>
-          </a>
+        <div class="grid grid-cols-1 gap-3">
           <a href="./participation.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
             <span class="text-2xl">&#128200;</span>
-            <span class="text-sm font-medium text-gray-700">Participation</span>
-          </a>
-          <a href="#" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
-            <span class="text-2xl">&#128221;</span>
-            <span class="text-sm font-medium text-gray-700">Reports</span>
+            <span class="text-sm font-medium text-gray-700">Voter Participation</span>
           </a>
         </div>
       </div>`,
@@ -138,12 +130,13 @@ function electionCard(e, role) {
          href="./results.html?id=${e.election_id}">View Results</a>`);
     }
   } else if (role === "officer") {
-    // Officers can vote on active elections and see results
+    // Officers can vote on active elections
     if (e.status === "active") {
       buttons.push(`<a class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-lg transition"
          href="./ballot.html?id=${e.election_id}">Vote</a>`);
     }
-    if (e.status === "active" || e.status === "completed") {
+    // Officers can only see results of completed elections
+    if (e.status === "completed") {
       buttons.push(`<a class="flex-1 text-center border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2 rounded-lg transition"
          href="./results.html?id=${e.election_id}">View Results</a>`);
     }
