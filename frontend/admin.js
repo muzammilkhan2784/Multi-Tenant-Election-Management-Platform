@@ -11,7 +11,7 @@ let allSocieties = [];
 // ── Tab switching ──────────────────────────────────────────────────────────────
 
 function switchTab(tab) {
-  ["users", "societies", "assignments"].forEach((t) => {
+  ["users", "societies", "assignments", "audit", "reports"].forEach((t) => {
     document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
     const btn = document.getElementById(`tab-${t}`);
     btn.classList.toggle("border-indigo-600", t === tab);
@@ -20,6 +20,8 @@ function switchTab(tab) {
     btn.classList.toggle("text-gray-500", t !== tab);
   });
   if (tab === "assignments") loadAssignments();
+  if (tab === "audit") loadAuditLogs();
+  if (tab === "reports") loadReports();
 }
 window.switchTab = switchTab;
 
@@ -190,6 +192,79 @@ window.unassign = async (userId, societyId) => {
   } catch (e) { showAlert(e.message, "error"); }
 };
 
+// ── Audit Logs ─────────────────────────────────────────────────────────────────
+
+async function loadAuditLogs() {
+  try {
+    const data = await api("/audit");
+
+    const actionLabel = (a) => ({
+      election_created:  "Election Created",
+      ballot_saved:      "Ballot Saved",
+      election_published:"Election Published",
+    }[a] || a);
+
+    document.getElementById("audit-ballot-body").innerHTML = data.ballot_events.length
+      ? data.ballot_events.map((r) => `
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">${r.edited_at.slice(0, 19).replace("T", " ")}</td>
+            <td class="px-4 py-3 text-gray-700">${r.user_name}<br><span class="text-xs text-gray-400">${r.user_email}</span></td>
+            <td class="px-4 py-3 text-gray-600">${r.election_name}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">${actionLabel(r.action)}</span></td>
+            <td class="px-4 py-3 text-gray-400 text-xs">${r.details || "—"}</td>
+          </tr>`).join("")
+      : `<tr><td colspan="5" class="px-4 py-4 text-gray-400 text-sm">No ballot activity yet.</td></tr>`;
+
+    document.getElementById("audit-votes-body").innerHTML = data.vote_events.length
+      ? data.vote_events.map((r) => `
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">${r.submitted_at.slice(0, 19).replace("T", " ")}</td>
+            <td class="px-4 py-3 text-gray-700">${r.user_name}<br><span class="text-xs text-gray-400">${r.user_email}</span></td>
+            <td class="px-4 py-3 text-gray-600">${r.election_name}</td>
+          </tr>`).join("")
+      : `<tr><td colspan="3" class="px-4 py-4 text-gray-400 text-sm">No votes cast yet.</td></tr>`;
+  } catch (e) { showAlert(e.message, "error"); }
+}
+
+// ── Reports ────────────────────────────────────────────────────────────────────
+
+async function loadReports() {
+  try {
+    const data = await api("/reports");
+
+    // System stats cards
+    const sys = data.system_stats;
+    const cards = [
+      { label: "Active Elections",    value: sys.active_elections },
+      { label: "Draft Elections",     value: sys.draft_elections },
+      { label: "Completed Elections", value: sys.completed_elections },
+      { label: "Total Users",         value: sys.total_users },
+      { label: "Active Users",        value: sys.active_users },
+      { label: "Members",             value: sys.members },
+      { label: "Officers",            value: sys.officers },
+      { label: "Employees",           value: sys.employees },
+    ];
+    document.getElementById("system-stats-grid").innerHTML = cards.map((c) => `
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center">
+        <p class="text-2xl font-bold text-indigo-600">${c.value}</p>
+        <p class="text-xs text-gray-500 mt-1">${c.label}</p>
+      </div>`).join("");
+
+    // Society stats table
+    document.getElementById("society-stats-body").innerHTML = data.society_stats.length
+      ? data.society_stats.map((s) => `
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 font-medium text-gray-800">${s.name}</td>
+            <td class="px-4 py-3 text-gray-600">${s.member_count}</td>
+            <td class="px-4 py-3 text-gray-600">${s.total_elections}</td>
+            <td class="px-4 py-3 text-gray-600">${s.active_elections}</td>
+            <td class="px-4 py-3 text-gray-600">${s.completed_elections}</td>
+            <td class="px-4 py-3 text-gray-600">${s.avg_turnout}</td>
+          </tr>`).join("")
+      : `<tr><td colspan="6" class="px-4 py-4 text-gray-400 text-sm">No society data yet.</td></tr>`;
+  } catch (e) { showAlert(e.message, "error"); }
+}
+
 // ── Init ───────────────────────────────────────────────────────────────────────
 
 async function init() {
@@ -201,7 +276,7 @@ async function init() {
   }
   await Promise.all([loadUsers(), loadSocieties()]);
   const tab = new URLSearchParams(window.location.search).get("tab");
-  if (tab === "societies" || tab === "assignments") switchTab(tab);
+  if (tab === "societies" || tab === "assignments" || tab === "audit" || tab === "reports") switchTab(tab);
 }
 
 init();

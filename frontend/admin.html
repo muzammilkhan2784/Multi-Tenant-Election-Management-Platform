@@ -11,10 +11,10 @@
 
     <header id="app-navbar" class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10"></header>
 
-    <main class="max-w-5xl mx-auto px-6 py-8 flex-1 w-full">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
 
       <!-- Tabs -->
-      <div class="flex gap-2 mb-6 border-b border-gray-200">
+      <div class="flex gap-2 mb-6 border-b border-gray-200 overflow-x-auto">
         <button id="tab-users" onclick="switchTab('users')"
           class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
           Users
@@ -26,6 +26,14 @@
         <button id="tab-assignments" onclick="switchTab('assignments')"
           class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
           Assignments
+        </button>
+        <button id="tab-audit" onclick="switchTab('audit')"
+          class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+          Audit Logs
+        </button>
+        <button id="tab-reports" onclick="switchTab('reports')"
+          class="tab-btn px-5 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+          Reports
         </button>
       </div>
 
@@ -78,8 +86,8 @@
         </div>
 
         <!-- Users Table -->
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <table class="w-full text-sm">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm min-w-[600px]">
             <thead class="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th class="text-left px-4 py-3 text-gray-500 font-medium">Name</th>
@@ -157,8 +165,8 @@
         </div>
 
         <!-- Assignments Table -->
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <table class="w-full text-sm">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm min-w-[400px]">
             <thead class="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th class="text-left px-4 py-3 text-gray-500 font-medium">Employee</th>
@@ -169,6 +177,78 @@
             <tbody id="assignments-table-body" class="divide-y divide-gray-50"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Audit Logs Tab -->
+      <div id="panel-audit" class="hidden space-y-6">
+
+        <!-- Ballot Edit Activity -->
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">Ballot Edit Activity</h2>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm min-w-[600px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">When</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">User</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Election</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Action</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-ballot-body" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Vote Activity -->
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">Vote Activity</h2>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm min-w-[500px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">When</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Member</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Election</th>
+                </tr>
+              </thead>
+              <tbody id="audit-votes-body" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reports Tab -->
+      <div id="panel-reports" class="hidden space-y-6">
+
+        <!-- System Stats -->
+        <section>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">System Statistics</h2>
+          <div id="system-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- Society Stats -->
+        <section>
+          <h2 class="text-lg font-semibold text-gray-800 mb-3">Society Statistics</h2>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm min-w-[600px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Society</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Members</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Total Elections</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Active</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Completed</th>
+                  <th class="text-left px-4 py-3 text-gray-500 font-medium">Avg Turnout</th>
+                </tr>
+              </thead>
+              <tbody id="society-stats-body" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </section>
+
       </div>
 
     </main>

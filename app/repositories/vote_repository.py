@@ -73,6 +73,34 @@ def insert_initiative_vote(db, vote_id, initiative_id, option_id):
         )
 
 
+def get_member_vote_status(db, election_id):
+    """
+    Returns every eligible voter for an election with a flag
+    indicating whether they have voted yet.
+    """
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT u.user_id,
+                   u.first_name || ' ' || u.last_name AS member_name,
+                   u.email,
+                   CASE WHEN v.user_id IS NOT NULL THEN true ELSE false END AS has_voted
+            FROM election e
+            JOIN "user" u
+                ON u.society_id = e.society_id
+               AND u.role IN ('member', 'officer')
+               AND u.status = 'active'
+            LEFT JOIN vote v
+                ON v.election_id = e.election_id
+               AND v.user_id = u.user_id
+            WHERE e.election_id = %s
+            ORDER BY has_voted DESC, u.last_name
+            """,
+            (election_id,)
+        )
+        return cur.fetchall()
+
+
 def get_participation(db, society_id):
     """
     For each active election in the given society, return total eligible
@@ -98,6 +126,32 @@ def get_participation(db, society_id):
             ORDER BY e.start_date
             """,
             (society_id,)
+        )
+        return cur.fetchall()
+
+
+def get_participation_for_societies(db, society_ids):
+    """Same as get_participation but for a list of society IDs (used by employees)."""
+    with db.cursor() as cur:
+        cur.execute(
+            """
+            SELECT e.election_id, e.name,
+                   e.start_date, e.end_date,
+                   COUNT(DISTINCT u.user_id)  AS total_eligible,
+                   COUNT(DISTINCT v.user_id)  AS voted_count
+            FROM election e
+            JOIN "user" u
+                ON u.society_id = e.society_id
+               AND u.role IN ('member', 'officer')
+               AND u.status = 'active'
+            LEFT JOIN vote v
+                ON v.election_id = e.election_id
+            WHERE e.society_id = ANY(%s)
+              AND e.status = 'active'
+            GROUP BY e.election_id, e.name, e.start_date, e.end_date
+            ORDER BY e.start_date
+            """,
+            (society_ids,)
         )
         return cur.fetchall()
 
