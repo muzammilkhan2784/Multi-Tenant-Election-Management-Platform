@@ -66,14 +66,10 @@ function renderRolePanel(user) {
             <p class="text-sm text-gray-500">Election oversight &amp; participation</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-3">
           <a href="./participation.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
             <span class="text-2xl">&#128200;</span>
-            <span class="text-sm font-medium text-gray-700">Participation</span>
-          </a>
-          <a href="./participation.html" class="flex flex-col items-center gap-2 p-3 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-purple-200 transition text-center">
-            <span class="text-2xl">&#128221;</span>
-            <span class="text-sm font-medium text-gray-700">Election Status</span>
+            <span class="text-sm font-medium text-gray-700">Voter Participation</span>
           </a>
         </div>
       </div>`,
@@ -147,7 +143,7 @@ function electionCard(e, role) {
       buttons.push(`<a class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-lg transition"
          href="./ballot.html?id=${e.election_id}">Vote</a>`);
     }
-    // Officers can only see results once election is completed
+    // Officers can only see results of completed elections
     if (e.status === "completed") {
       buttons.push(`<a class="flex-1 text-center border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2 rounded-lg transition"
          href="./results.html?id=${e.election_id}">View Results</a>`);
@@ -191,8 +187,8 @@ async function load() {
 
     renderRolePanel(user);
 
-    // Show "Create Election" button for admins only
-    if (user.role === "admin") {
+    // Show "Create Election" button for employees and admins
+    if (user.role === "employee" || user.role === "admin") {
       const createBtn = document.getElementById("create-election-btn");
       if (createBtn) createBtn.classList.remove("hidden");
     }
